@@ -19495,9 +19495,9 @@
           var by = 0; rs.forEach(function (r) { by += (+r.headers.get("content-length") || 0); });
           setCnt("images", rs.length, by);
         }).catch(function () {});
-        caches.open("xc-clips").then(function (c) { return c.matchAll(); }).then(function (rs) {   // the audio is CORS (sized); the sonograms are opaque (counted, unsized)
-          var by = 0, opaque = false; rs.forEach(function (r) { var n = +r.headers.get("content-length") || 0; by += n; if (!n) opaque = true; });
-          setCnt("clips", rs.length, by, opaque);
+        caches.open("xc-clips").then(function (c) { return Promise.all([c.keys(), c.matchAll()]); }).then(function (kr) {   // clips stored before v2269 are CORS (sized); later clips and all sonograms are opaque: estimated (~1.6 MB a clip, ~10 kB a sonogram)
+          var by = 0, opaque = false; kr[1].forEach(function (r, i) { var n = +r.headers.get("content-length") || 0; if (!n) { opaque = true; n = /\/download/.test((kr[0][i] || {}).url) ? 1.6e6 : 1e4; } by += n; });
+          setCnt("clips", kr[1].length, by, opaque);
         }).catch(function () {});
         caches.keys().then(function (names) {
           return Promise.all(names.filter(function (n) { return n.indexOf("api-") === 0 || n.indexOf("rc-api-") === 0; })
