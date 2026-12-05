@@ -124,7 +124,7 @@ window.AppSpCompare = (function () {
     if (xcPlayingEl === clipEl) { xcStop(); return; }
     xcStop();
     if (!xcAudio) {
-      xcAudio = new Audio(); xcAudio.preload = "none"; xcAudio.crossOrigin = "anonymous";   // a CORS request: the service worker stores the clip as a real (sized) response for offline play
+      xcAudio = new Audio(); xcAudio.preload = "none";   // no crossOrigin: xeno-canto's /download sends no CORS header (seen 2026-12-05), so a CORS request failed every clip not already on the device
       xcAudio.addEventListener("ended", xcStop);
       xcAudio.addEventListener("timeupdate", function () { if (xcPlayingEl && !document.body.contains(xcPlayingEl)) xcStop(); });   // the card closed under it
     }

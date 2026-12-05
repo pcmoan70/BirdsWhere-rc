@@ -1,5 +1,5 @@
 {
- "_version": "v2267",
+ "_version": "v2268",
  "./": "fd30a60b25467ff5",
  "index.html": "fd30a60b25467ff5",
  "f/index.html": "33e8fb93adaefc8c",
@@ -14,7 +14,7 @@
  "field-checklist.js": "ac84d00227149098",
  "app-shell.js": "5f52ac5aea69850a",
  "species-images.js": "d2b7fbb528c934a7",
- "species-compare.js": "7346669273313cbe",
+ "species-compare.js": "94c8495c0f1bb4f8",
  "ref-links.js": "82479f314dd293dd",
  "sync-data.js": "5e795447cd892f2e",
  "inference.js": "ac75f10bd7da7101",

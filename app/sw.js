@@ -21,14 +21,14 @@
  *
  * Bump VERSION to invalidate all caches on the next deploy.
  */
-var VERSION = "v2267";
+var VERSION = "v2268";
 // The changelog shown under the lit "Reload to update" button in Settings.
 // THIS RELEASE ONLY — replace it wholesale on every version bump, never append.
 // A returning user wants to know what the update they are about to install changes,
 // not a scroll of things they already have; the feature history lives in Settings →
 // What's new, and the full record in CHANGES.md.
 var NOTES = [
-  "\u2022 Where map tiles fail to load (poor coverage) the spots are noted; back on a working connection the app offers to download them for offline use."
+  "\u2022 Audio: tapping a sonogram plays the recording again. Xeno-canto stopped allowing the app to store recordings, which made every clip not already on the device fail; new clips now stream (they need a connection), the ones saved earlier still play offline."
 ].join("\n");
 // RC channel isolation: an RC deployment (SW served from a "…-rc/" path) shares the
 // browser ORIGIN with production, so its caches must be namespaced — and its activate
@@ -650,22 +650,19 @@ function tileResponse(req) {
 // race. Opaque (no-cors) responses have status 0 and MUST still be cached — every
 // cross-origin tile is opaque, so this is what makes the map work offline; a
 // visible (CORS/same-origin) error is skipped because res.ok is false.
-// A clip or sonogram from Xeno-canto, cache-first and capped: fetched WHOLE (the audio element asks for
-// byte ranges; a cached 206 would be a broken clip), the audio in CORS mode (it allows it: a real,
-// sized response, no opaque padding of the quota), the sonogram no-cors (it does not: opaque).
+// A clip or sonogram from Xeno-canto, cache-first and capped. The sonogram is fetched no-cors and stored
+// (opaque). A clip is served from the cache when it is there (stored while xeno-canto still sent CORS:
+// whole, sized responses); otherwise it goes to the network as the audio element asked (its byte ranges)
+// and is NOT stored: /download sends no CORS header since about 2026-12, and an opaque clip in the cache
+// cannot answer the audio element's range requests.
 function xcResponse(req) {
   var url = req.url.split("#")[0], audio = /\/download$/.test(url);
   return caches.open(XC_CACHE).then(function (cache) {
     return cache.match(url).then(function (hit) {
       if (hit) return hit;
-      return fetch(new Request(url, { mode: audio ? "cors" : "no-cors" })).then(function (res) {
-        if (!res) return res;
-        if (audio && res.ok) {   // stored with its size: xeno-canto does not expose Content-Length to CORS, and Settings → Storage sums it
-          res.clone().arrayBuffer().then(function (buf) {
-            var h = new Headers(res.headers); h.set("content-length", String(buf.byteLength));
-            return cache.put(url, new Response(buf, { status: 200, statusText: res.statusText, headers: h }));
-          }).then(function () { queueTrim(XC_CACHE, cache, XC_CAP); }).catch(function () {});
-        } else if (res.type === "opaque") cache.put(url, res.clone()).then(function () { queueTrim(XC_CACHE, cache, XC_CAP); });
+      if (audio) return fetch(req);
+      return fetch(new Request(url, { mode: "no-cors" })).then(function (res) {
+        if (res && res.type === "opaque") cache.put(url, res.clone()).then(function () { queueTrim(XC_CACHE, cache, XC_CAP); });
         return res;
       });
     });
