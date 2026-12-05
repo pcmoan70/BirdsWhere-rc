@@ -97,9 +97,9 @@ window.AppSpCompare = (function () {
   }
   var ensureSound = pairsLoader(SOUND_URL, SOUND_REV), ensureScape = pairsLoader(SCAPE_URL, SCAPE_REV);
   // Xeno-canto clips for the compare card (owner, 2026-10-29): app/xc/<first char>.csv (tools/sound/xc_clips.py) — per species up
-  // to two A-grade recordings per voice as "xc|cat|hash|recordist|licence;…". The sonogram and the audio come from xeno-canto.org
+  // to two recordings per voice, best grade first (A, then B … for birds without A; v2270), as "xc|cat|hash|recordist|licence[|grade];…". The sonogram and the audio come from xeno-canto.org
   // itself; the recordist and licence are shown with each clip (the CC attribution). One shared Audio element plays one clip at a time.
-  var XC_REV = 1, xcShards = Object.create(null), XC_CATS = ["s", "c", "a", "f", "d", "j", "o"];
+  var XC_REV = 2, xcShards = Object.create(null), XC_CATS = ["s", "c", "a", "f", "d", "j", "o"];
   function ensureClips(code) {
     var k = String(code || "").charAt(0).toLowerCase(); if (!k) return Promise.resolve([]);
     if (!xcShards[k]) xcShards[k] = fetch(new URL("xc/" + k + ".csv", getScriptBase()).href + "?r=" + XC_REV)
@@ -108,7 +108,7 @@ window.AppSpCompare = (function () {
         var m = Object.create(null);
         text.split(/\r?\n/).slice(1).forEach(function (line) {
           var c = line.indexOf(","); if (c < 0) return;
-          m[line.slice(0, c)] = line.slice(c + 1).split(";").map(function (cl) { var f = cl.split("|"); return { xc: f[0], cat: f[1], h: f[2], by: f[3] || "", lic: f[4] || "" }; });
+          m[line.slice(0, c)] = line.slice(c + 1).split(";").map(function (cl) { var f = cl.split("|"); return { xc: f[0], cat: f[1], h: f[2], by: f[3] || "", lic: f[4] || "", g: f[5] || "" }; });
         });
         return m;
       }, function () { return Object.create(null); });
@@ -160,7 +160,7 @@ window.AppSpCompare = (function () {
     xcAudio.play().catch(function (e) { if (!e || e.name !== "NotSupportedError" || !XC_STORE) xcStop(); });   // a source error goes on to onerror's live retry
   }
   function xcClipHtml(c, side) {
-    var cap = "XC" + c.xc + " \u00b7 " + c.by + " \u00b7 CC " + c.lic;
+    var cap = "XC" + c.xc + (c.g ? " \u00b7 " + t("clips.q", { g: c.g }) : "") + " \u00b7 " + c.by + " \u00b7 CC " + c.lic;   // grade shown when not A (owner, 2026-12-05)
     return '<div class="xc-clip xc-' + side + '" data-xc="' + escapeHtml(c.xc) + '" title="' + escapeHtml(cap) + '">' +
       '<img src="https://xeno-canto.org/sounds/spectrograms/' + escapeHtml(c.h) + '/' + escapeHtml(c.xc) + '/grey-small.png" alt="">' +   // the site's current spectrogram path: the old /ffts/XC<nr>-small.png exists only for recordings before about XC1100000 (2025), newer ones showed no sonogram (owner, 2026-10-30)
       '<a class="xc-cap" href="https://xeno-canto.org/' + escapeHtml(c.xc) + '" target="_blank" rel="noopener">' + escapeHtml(cap) + "</a></div>";

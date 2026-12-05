@@ -21,14 +21,14 @@
  *
  * Bump VERSION to invalidate all caches on the next deploy.
  */
-var VERSION = "v2269";
+var VERSION = "v2270";
 // The changelog shown under the lit "Reload to update" button in Settings.
 // THIS RELEASE ONLY — replace it wholesale on every version bump, never append.
 // A returning user wants to know what the update they are about to install changes,
 // not a scroll of things they already have; the feature history lives in Settings →
 // What's new, and the full record in CHANGES.md.
 var NOTES = [
-  "\u2022 Bird recordings play offline again in Chrome, Edge and other Chromium browsers (most Android phones): opening a bird's Audio panel or compare card stores all its clips with their sonograms, kept and dropped together. Firefox and iPhone stream them, so they need a connection."
+  "\u2022 Recordings for many more birds: when a bird has no A-grade Xeno-canto recording, its Audio panel shows the best ones there are (grade B, C \u2026, the grade in the caption), and birds filed under another name or genus on Xeno-canto are matched \u2014 10 124 species have clips (was 9 021)."
 ].join("\n");
 // RC channel isolation: an RC deployment (SW served from a "…-rc/" path) shares the
 // browser ORIGIN with production, so its caches must be namespaced — and its activate
