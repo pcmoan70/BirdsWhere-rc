@@ -21,14 +21,14 @@
  *
  * Bump VERSION to invalidate all caches on the next deploy.
  */
-var VERSION = "v2270";
+var VERSION = "v2271";
 // The changelog shown under the lit "Reload to update" button in Settings.
 // THIS RELEASE ONLY — replace it wholesale on every version bump, never append.
 // A returning user wants to know what the update they are about to install changes,
 // not a scroll of things they already have; the feature history lives in Settings →
 // What's new, and the full record in CHANGES.md.
 var NOTES = [
-  "\u2022 Recordings for many more birds: when a bird has no A-grade Xeno-canto recording, its Audio panel shows the best ones there are (grade B, C \u2026, the grade in the caption), and birds filed under another name or genus on Xeno-canto are matched \u2014 10 124 species have clips (was 9 021)."
+  "\u2022 Faster start with big saved lists: the map is drawn first, from just the list names and counts; the ticked lists are read and drawn right after, and the others only when you tick or open them."
 ].join("\n");
 // RC channel isolation: an RC deployment (SW served from a "…-rc/" path) shares the
 // browser ORIGIN with production, so its caches must be namespaced — and its activate

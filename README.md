@@ -677,7 +677,7 @@ filter funnel and the red × are **not** in the legend — they sit on the map a
 the minimised legend, sort order — and deleted species are kept), but the observations fetched last
 time **come back on the map**, with their fetched-area squares and the ✓ update button, and stay until
 the red × removes them (Settings → Fetching & detections → **Show the last session's observations on
-open**, on by default; off = the app opens with no fetched observations). The saved point lists come back exactly as they were: the ticked lists, their tag
+open**, on by default; off = the app opens with no fetched observations). The saved point lists come back exactly as they were (the ticked ones a moment after the map, read from the device once it is up): the ticked lists, their tag
 chips and per-list funnels, and the legend's points-view selection (an isolated list or value) are all
 kept, so the map shows the same dots as when it was closed; "Fetch on open" is the only start-up fetch.
 
@@ -1500,9 +1500,10 @@ the one thing left out by default — they are much the largest thing the app ho
 - **Persistence** — settings, view, species/year/life lists, checklists, points and plotted
   detections survive across visits. Small settings live in **localStorage**; bulky per-list data
   (saved sets, detections) lives in **IndexedDB** to avoid the ~5 MB cap. Saved point lists load **lazily**: at start only
-  one small index (each list's name, fields and point count) and the ticked lists are read; an unticked list stays on
-  disk until something needs it — ticking it, opening it, the Points panel's search, a sync or a backup — so many
-  large lists do not slow the start or the first minute after it. Long lists (species table, observation
+  one small index (each list's name, fields and point count) is read before the map is drawn; the ticked lists are
+  read right after and drawn in one go when the last is in, and an unticked list stays on disk until something needs
+  it — ticking it, opening it, the Points panel's search, a sync or a backup — so many large lists do not slow the
+  start or the first minute after it. Long lists (species table, observation
   list, legend) show their first rows at once and fill in the rest in the background.
   **Settings → Storage** lists every cache with its count and size — **Fetched observations**
   (every location's downloaded observations, kept on the device until you clear them: one
