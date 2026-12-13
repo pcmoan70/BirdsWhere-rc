@@ -8,6 +8,8 @@
   "sun.polarNight": "Polarnat",
   "sun.hint": "* Anslået lokal tid – stedet kan ligge i en anden tidszone end din enhed, så tiderne kan afvige op til en time ({z} antaget).",
   "sun.hintLocal": "Solopgang · solnedgang – lokal tid ({z})",
+  "tide.hint": "Højvande ▲ og lavvande ▼ i dag – lokal tid ({z}), højde over middelvandstand · {src}",
+  "tide.model": "Et modelskøn (~8 km felter), ikke til navigation.",
   "ovl.loading": "Læser lag…",
   "ovl.none": "Ingen lagdata her",
   "share.noneVisible": "Intet at dele i visningen — panorer/zoom, så det, du vil dele, er på skærmen.",

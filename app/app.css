@@ -463,6 +463,8 @@ select:focus, textarea:focus { outline: none; border-color: var(--brand); box-sh
 .mc-sun-ic .btn-ico { width: var(--ico-m); height: var(--ico-m); }
 .mc-sun .ic-rise { color: var(--warn); }       /* sun — warm */
 .mc-sun .ic-set { color: var(--ink-muted); }         /* moon — slate */
+.mc-sun .ic-tide { color: var(--info); }        /* waves — fjord */
+.mc-tide-ev { white-space: nowrap; }
 /* Star flag: times are an estimate (clicked spot isn't in the device's time zone). */
 .mc-sun-star { color: var(--warn); font-weight: 700; cursor: help; }
 /* Small copy glyph before the coordinates. */

@@ -8,6 +8,8 @@
   "sun.polarNight": "Noche polar",
   "sun.hint": "* Hora local estimada: este punto puede estar en una zona horaria distinta a la de tu dispositivo, así que puede desviarse hasta una hora ({z} asumido).",
   "sun.hintLocal": "Amanecer · atardecer — hora local ({z})",
+  "tide.hint": "Pleamar ▲ y bajamar ▼ hoy – hora local ({z}), altura sobre el nivel medio del mar · {src}",
+  "tide.model": "Estimación de un modelo (celdas de ~8 km), no apta para la navegación.",
   "ovl.loading": "Leyendo capas…",
   "ovl.none": "Sin datos de capas aquí",
   "share.noneVisible": "Nada que compartir en la vista — desplaza/haz zoom para que lo que quieres compartir esté en pantalla.",

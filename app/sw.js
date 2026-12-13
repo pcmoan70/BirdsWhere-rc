@@ -21,14 +21,14 @@
  *
  * Bump VERSION to invalidate all caches on the next deploy.
  */
-var VERSION = "v2271";
+var VERSION = "v2272";
 // The changelog shown under the lit "Reload to update" button in Settings.
 // THIS RELEASE ONLY — replace it wholesale on every version bump, never append.
 // A returning user wants to know what the update they are about to install changes,
 // not a scroll of things they already have; the feature history lives in Settings →
 // What's new, and the full record in CHANGES.md.
 var NOTES = [
-  "\u2022 Faster start with big saved lists: the map is drawn first, from just the list names and counts; the ticked lists are read and drawn right after, and the others only when you tick or open them."
+  "\u2022 Tides in the map\u2019s right-click / long-press menu: under the sunrise and sunset times, today\u2019s high \u25b2 and low \u25bc tides with their heights, anywhere at the coast \u2014 from Kartverket in Norway, from Open-Meteo\u2019s sea model elsewhere."
 ].join("\n");
 // RC channel isolation: an RC deployment (SW served from a "…-rc/" path) shares the
 // browser ORIGIN with production, so its caches must be namespaced — and its activate

@@ -8,6 +8,8 @@
   "sun.polarNight": "Polarnatt",
   "sun.hint": "* Uppskattad lokal tid – platsen kan ligga i en annan tidszon än din enhet, så tiderna kan vara upp till en timme fel ({z} antas).",
   "sun.hintLocal": "Soluppgång · solnedgång – lokal tid ({z})",
+  "tide.hint": "Högvatten ▲ och lågvatten ▼ i dag – lokal tid ({z}), höjd över medelvattenstånd · {src}",
+  "tide.model": "En modelluppskattning (~8 km rutor), inte för navigering.",
   "ovl.loading": "Läser lager…",
   "ovl.none": "Inga lagerdata här",
   "share.noneVisible": "Inget att dela i vyn — panorera/zooma så att det du vill dela syns på skärmen.",

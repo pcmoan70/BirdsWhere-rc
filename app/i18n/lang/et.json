@@ -8,6 +8,8 @@
   "sun.polarNight": "Polaaröö",
   "sun.hint": "* Hinnanguline kohalik aeg — see koht võib olla seadmest erinevas ajavööndis, seega võib erineda kuni tund ({z} eeldatud).",
   "sun.hintLocal": "Päikesetõus · -loojang — kohalik aeg ({z})",
+  "tide.hint": "Tõus ▲ ja mõõn ▼ täna – kohalik aeg ({z}), kõrgus keskmisest meretasemest · {src}",
+  "tide.model": "Mudeli hinnang (~8 km ruudud), mitte navigeerimiseks.",
   "ovl.loading": "Kihtide lugemine…",
   "ovl.none": "Siin pole kihiandmeid",
   "share.noneVisible": "Vaates pole midagi jagada — liiguta/suumi, et see, mida soovid jagada, oleks ekraanil.",

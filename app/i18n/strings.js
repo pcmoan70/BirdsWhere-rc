@@ -407,6 +407,8 @@ window.GeoI18N = (function () {
         "sun.polarNight": "Polar night",
         "sun.hint": "* Estimated local time — this spot may be in a different time zone than your device, so sunrise/sunset can be off by up to an hour ({z} assumed).",
         "sun.hintLocal": "Sunrise · sunset — local time ({z})",
+        "tide.hint": "High ▲ and low ▼ tide today — local time ({z}), height above mean sea level · {src}",
+        "tide.model": "A model estimate (~8 km cells), not for navigation.",
         "ovl.loading": "Reading overlays…",
         "ovl.none": "No overlay data here",
         "coords.copied": "Copied {coords}",

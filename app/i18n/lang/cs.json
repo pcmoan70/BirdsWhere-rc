@@ -8,6 +8,8 @@
   "sun.polarNight": "Polární noc",
   "sun.hint": "* Odhadovaný místní čas — místo může být v jiném časovém pásmu než vaše zařízení, odchylka až hodinu ({z} předpokládáno).",
   "sun.hintLocal": "Východ · západ slunce — místní čas ({z})",
+  "tide.hint": "Příliv ▲ a odliv ▼ dnes – místní čas ({z}), výška nad střední hladinou moře · {src}",
+  "tide.model": "Odhad modelu (buňky ~8 km), není pro navigaci.",
   "ovl.loading": "Načítání vrstev…",
   "ovl.none": "Zde nejsou data vrstev",
   "share.noneVisible": "V zobrazení není co sdílet — posuňte/přibližte, aby bylo na obrazovce to, co chcete sdílet.",

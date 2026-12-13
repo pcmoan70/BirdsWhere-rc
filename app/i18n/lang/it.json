@@ -8,6 +8,8 @@
   "sun.polarNight": "Notte polare",
   "sun.hint": "* Ora locale stimata — questo punto può essere in un fuso diverso dal tuo dispositivo, quindi può variare fino a un’ora ({z} ipotizzato).",
   "sun.hintLocal": "Alba · tramonto — ora locale ({z})",
+  "tide.hint": "Alta marea ▲ e bassa marea ▼ oggi – ora locale ({z}), altezza sul livello medio del mare · {src}",
+  "tide.model": "Stima di un modello (celle di ~8 km), non per la navigazione.",
   "ovl.loading": "Lettura livelli…",
   "ovl.none": "Nessun dato di livello qui",
   "share.noneVisible": "Niente da condividere nella vista — sposta/zooma in modo che ciò che vuoi condividere sia sullo schermo.",

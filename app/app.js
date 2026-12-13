@@ -555,6 +555,7 @@
       nav:      '<path d="M21 3 3 10.7l7.3 2.9 2.9 7.3z"/>',
       sun:      '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/>',
       moon:     '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 7.5 7.5 0 1 0 20 14.5z"/>',
+      wave:     '<path d="M2 10c2.5-2.7 5-2.7 7.5 0s5 2.7 7.5 0c1.6-1.7 3.3-2.2 5-1.4M2 16c2.5-2.7 5-2.7 7.5 0s5 2.7 7.5 0c1.6-1.7 3.3-2.2 5-1.4"/>',
       back:     '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
       hourglass:'<path d="M6 2h12M6 22h12M8 2v4l4 6 4-6V2M8 22v-4l4-6 4 6v4"/>',
       // Navigation/send arrow with a "+" — "add to route".
@@ -16910,15 +16911,18 @@
     var sign = off < 0 ? "-" : "+", a = Math.abs(off), h = Math.floor(a), mm = Math.round((a - h) * 60);
     return "UTC" + sign + h + (mm ? ":" + (mm < 10 ? "0" : "") + mm : "");
   }
-  function sunLineHtml(lat, lon) {
-    var now = new Date(), N = sunDayOfYear(now);
-    // Use the DEVICE wall clock when the clicked point is in the device's own time zone
-    // (accurate); otherwise fall back to a longitude estimate and flag it with a * whose
-    // hover explains the possible inaccuracy (unknown zone / DST rules not applied).
+  // Use the DEVICE wall clock when the clicked point is in the device's own time zone
+  // (accurate); otherwise fall back to a longitude estimate and flag it with a * whose
+  // hover explains the possible inaccuracy (unknown zone / DST rules not applied).
+  function pointOffset(lon, now) {
     var devOff = -now.getTimezoneOffset() / 60;                 // exact current device offset (may be e.g. 5.5)
     var estOff = estLocalOffset(lon, now);                       // whole-hour estimate from longitude
     var accurate = (estOff === Math.round(devOff));              // clicked spot ≈ device's zone → wall clock applies
-    var off = accurate ? devOff : estOff;
+    return { off: accurate ? devOff : estOff, accurate: accurate };
+  }
+  function sunLineHtml(lat, lon) {
+    var now = new Date(), N = sunDayOfYear(now);
+    var po = pointOffset(lon, now), off = po.off, accurate = po.accurate;
     var rise = sunEvent(lat, lon, N, true), set = sunEvent(lat, lon, N, false);
     var gmt = fmtUtc(off), txt;
     var sunIco = '<span class="mc-sun-ic ic-rise">' + ico("sun") + "</span> ";
@@ -16928,6 +16932,60 @@
     else txt = sunIco + fmtHM(rise.ut, off) + " · " + moonIco + fmtHM(set.ut, off);
     var star = accurate ? "" : ' <span class="mc-sun-star" title="' + escapeHtml(t("sun.hint", { z: gmt })) + '" aria-label="' + escapeHtml(t("sun.hint", { z: gmt })) + '">*</span>';
     return '<div class="mc-sun" title="' + escapeHtml(t("sun.hintLocal", { z: gmt })) + '">' + txt + star + "</div>";
+  }
+  // ---- High and low tides (owner, 2026-12-13) ----------------------------------------
+  // Today's turning points at the popup's point, in its local day (the sun line's offset).
+  // Norway / Svalbard: Kartverket's tide service (harbour predictions, fjords included);
+  // elsewhere, or where Kartverket has none: Open-Meteo's marine model (hourly sea level,
+  // ~8 km cells — none inland or in narrow fjords), each turning point placed by a parabola
+  // through three hours. Heights in m above mean sea level. Resolves null when there is no
+  // tide to give (inland, offline, a service down): the popup then shows no tide line.
+  function tideKartverket(lat, lon, t0, t1) {
+    var iso = function (ms) { return new Date(ms).toISOString().slice(0, 16); };
+    return fetch("https://vannstand.kartverket.no/tideapi.php?tide_request=locationdata&lat=" + (+lat).toFixed(4) + "&lon=" + (+lon).toFixed(4) +
+      "&datatype=TAB&refcode=MSL&fromtime=" + iso(t0) + "&totime=" + iso(t1) + "&lang=en&dst=0&tzone=0")
+      .then(function (r) { return r.ok ? r.text() : ""; }).then(function (x) {
+        var doc = new DOMParser().parseFromString(x || "<tide/>", "text/xml"), out = [];
+        Array.prototype.forEach.call(doc.querySelectorAll("waterlevel"), function (w) {
+          var f = w.getAttribute("flag"), t = Date.parse(w.getAttribute("time")), h = +w.getAttribute("value") / 100;
+          if ((f === "high" || f === "low") && isFinite(t) && isFinite(h)) out.push({ t: t, h: h, hi: f === "high" });
+        });
+        return out.length ? { ev: out, src: "Kartverket" } : null;
+      });
+  }
+  function tideOpenMeteo(lat, lon, t0, t1) {
+    var day = function (ms) { return new Date(ms).toISOString().slice(0, 10); };
+    return fetch("https://marine-api.open-meteo.com/v1/marine?latitude=" + (+lat).toFixed(4) + "&longitude=" + wrapLon(+lon).toFixed(4) +
+      "&hourly=sea_level_height_msl&timezone=GMT&start_date=" + day(t0 - 3600e3) + "&end_date=" + day(t1 + 3600e3))
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        var hr = j && j.hourly, ts = (hr && hr.time) || [], v = (hr && hr.sea_level_height_msl) || [], out = [];
+        for (var i = 1; i < v.length - 1; i++) {
+          var a = v[i - 1], b = v[i], c = v[i + 1];
+          if (a == null || b == null || c == null) continue;
+          var hi = b >= a && b > c, lo = b <= a && b < c;
+          if (!hi && !lo) continue;
+          var den = a - 2 * b + c, dx = den ? 0.5 * (a - c) / den : 0;
+          var t = Date.parse(ts[i] + "Z") + dx * 3600e3;
+          if (t >= t0 && t < t1) out.push({ t: t, h: b - 0.25 * (a - c) * dx, hi: hi });
+        }
+        return out.length ? { ev: out, src: "Open-Meteo" } : null;
+      });
+  }
+  function tideLineHtml(lat, lon) {
+    var now = new Date(), off = pointOffset(lon, now).off;
+    var loc = new Date(now.getTime() + off * 3600e3);              // the point's wall clock, read in UTC fields
+    var t0 = Date.UTC(loc.getUTCFullYear(), loc.getUTCMonth(), loc.getUTCDate()) - off * 3600e3, t1 = t0 + 864e5;
+    var cc = AppGeo.countryNear(lat, lon), om = function () { return tideOpenMeteo(lat, lon, t0, t1); };
+    var p = (cc === "NO" || cc === "SJ") ? tideKartverket(lat, lon, t0, t1).then(function (r) { return r || om(); }, om) : om();
+    return p.then(function (r) {
+      if (!r) return "";
+      var txt = r.ev.map(function (e) {
+        var h = Math.round(e.h * 10) / 10;
+        return '<span class="mc-tide-ev">' + (e.hi ? "▲ " : "▼ ") + fmtHM(e.t / 3600e3 % 24, off) + " " + (h < 0 ? "−" : "") + Math.abs(h).toFixed(1) + " m</span>";   // one event never splits over two lines
+      }).join(" · ");
+      var tip = t("tide.hint", { z: fmtUtc(off), src: r.src }) + (r.src === "Open-Meteo" ? ". " + t("tide.model") : "");
+      return '<div class="mc-sun mc-tide" title="' + escapeHtml(tip) + '"><span class="mc-sun-ic ic-tide">' + ico("wave") + "</span> " + txt + "</div>";
+    }).catch(function () { return ""; });
   }
   function showMapContextMenu(lat, lon) {
     holdFeedback();   // long-press acknowledgement (this menu only ever opens via a hold / right-click)
@@ -16957,6 +17015,10 @@
     var sunWrap = document.createElement("div");
     sunWrap.innerHTML = sunLineHtml(lat, lon);
     if (sunWrap.firstChild) wrap.appendChild(sunWrap.firstChild);
+    // High / low tides today, under the sun line (filled in async; nothing inland or offline).
+    var tideEl = document.createElement("div"); tideEl.style.display = "none";
+    wrap.appendChild(tideEl);
+    tideLineHtml(lat, lon).then(function (h) { if (!h) return; tideEl.outerHTML = h; });
     // Overlay values at this point — the value each active area overlay reports here
     // (protected-area name/designation, land-cover class). Below the coords/alt, above
     // the actions. Filled async via ArcGIS "identify"; omitted when no such overlay is on.

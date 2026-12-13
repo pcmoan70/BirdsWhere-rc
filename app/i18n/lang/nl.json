@@ -8,6 +8,8 @@
   "sun.polarNight": "Poolnacht",
   "sun.hint": "* Geschatte lokale tijd — deze plek ligt mogelijk in een andere tijdzone dan je apparaat, dus tot een uur afwijking mogelijk ({z} aangenomen).",
   "sun.hintLocal": "Zonsopkomst · -ondergang — lokale tijd ({z})",
+  "tide.hint": "Hoogwater ▲ en laagwater ▼ vandaag – lokale tijd ({z}), hoogte boven gemiddeld zeeniveau · {src}",
+  "tide.model": "Een modelschatting (~8 km-cellen), niet voor navigatie.",
   "ovl.loading": "Lagen lezen…",
   "ovl.none": "Geen laaggegevens hier",
   "share.noneVisible": "Niets te delen in beeld — versleep/zoom zodat wat je wilt delen op het scherm staat.",

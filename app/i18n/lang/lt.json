@@ -8,6 +8,8 @@
   "sun.polarNight": "Poliarinė naktis",
   "sun.hint": "* Apytikslis vietos laikas — ši vieta gali būti kitoje laiko juostoje nei jūsų įrenginys, tad gali skirtis iki valandos (numatyta {z}).",
   "sun.hintLocal": "Saulėtekis · saulėlydis — vietos laikas ({z})",
+  "tide.hint": "Potvynis ▲ ir atoslūgis ▼ šiandien – vietos laikas ({z}), aukštis virš vidutinio jūros lygio · {src}",
+  "tide.model": "Modelio įvertis (~8 km langeliai), ne navigacijai.",
   "ovl.loading": "Skaitomi sluoksniai…",
   "ovl.none": "Čia nėra sluoksnių duomenų",
   "share.noneVisible": "Rodinyje nėra ko bendrinti — paslinkite/priartinkite, kad tai, ką norite bendrinti, būtų ekrane.",

@@ -1296,7 +1296,11 @@ an **eBird Record Format CSV** ready for [ebird.org/import](https://ebird.org/im
 
 ## Country resources & place links
 
-- **Map right-click / long-press menu** — *Add point*, *Share point*, *Save location*, *Navigate
+- **Map right-click / long-press menu** — under the place name and coordinates: the **sunrise / sunset**
+  estimate (on-device) and, at the coast, **today's high ▲ and low ▼ tides** with their heights above mean sea level
+  (v2272; same local time as the sun line). Norway and Svalbard come from Kartverket's tide service (harbour predictions,
+  fjords included), everywhere else from Open-Meteo's marine model (~8 km cells: none inland or in narrow fjords — a
+  model estimate, not for navigation); needs a connection, and no line shows inland or offline. Then *Add point*, *Share point*, *Save location*, *Navigate
   here*, *Add to route*, **Radar** (Europe, with *Experimental features* on — opens
   [Migration Aloft](https://pcmoan70.github.io/BirdsWhere-aloft/), the weather-radar migration map),
   **3-D terrain** (Norway, with *Experimental features* on — see below; for both, a point on an
