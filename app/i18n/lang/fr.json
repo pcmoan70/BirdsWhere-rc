@@ -8,7 +8,7 @@
   "sun.polarNight": "Nuit polaire",
   "sun.hint": "* Heure locale estimée — ce point peut être dans un autre fuseau que votre appareil, l’écart peut atteindre une heure ({z} supposé).",
   "sun.hintLocal": "Lever · coucher du soleil — heure locale ({z})",
-  "tide.hint": "Pleine mer ▲ et basse mer ▼ aujourd’hui – heure locale ({z}), hauteur au-dessus du niveau moyen de la mer · {src}",
+  "tide.hint": "Basse mer (une vague) et pleine mer (trois vagues) aujourd’hui – heure locale ({z}) ; pointez une heure pour sa hauteur au-dessus du niveau moyen de la mer · {src}",
   "tide.model": "Estimation d’un modèle (mailles d’~8 km), pas pour la navigation.",
   "ovl.loading": "Lecture des couches…",
   "ovl.none": "Aucune donnée de couche ici",

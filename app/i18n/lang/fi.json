@@ -8,7 +8,7 @@
   "sun.polarNight": "Kaamos",
   "sun.hint": "* Arvioitu paikallinen aika — paikka voi olla eri aikavyöhykkeellä kuin laitteesi, joten heitto voi olla jopa tunti ({z} oletettu).",
   "sun.hintLocal": "Auringonnousu · -lasku — paikallinen aika ({z})",
-  "tide.hint": "Nousuvesi ▲ ja laskuvesi ▼ tänään – paikallista aikaa ({z}), korkeus keskivedenpinnasta · {src}",
+  "tide.hint": "Laskuvesi (yksi aalto) ja nousuvesi (kolme aaltoa) tänään – paikallista aikaa ({z}); osoita aikaa nähdäksesi korkeuden keskivedenpinnasta · {src}",
   "tide.model": "Mallin arvio (~8 km ruudut), ei navigointiin.",
   "ovl.loading": "Luetaan tasoja…",
   "ovl.none": "Ei tasotietoja täällä",

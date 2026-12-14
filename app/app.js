@@ -555,7 +555,8 @@
       nav:      '<path d="M21 3 3 10.7l7.3 2.9 2.9 7.3z"/>',
       sun:      '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/>',
       moon:     '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 7.5 7.5 0 1 0 20 14.5z"/>',
-      wave:     '<path d="M2 10c2.5-2.7 5-2.7 7.5 0s5 2.7 7.5 0c1.6-1.7 3.3-2.2 5-1.4M2 16c2.5-2.7 5-2.7 7.5 0s5 2.7 7.5 0c1.6-1.7 3.3-2.2 5-1.4"/>',
+      tideLow:  '<path d="M2 15c2.5-2.7 5-2.7 7.5 0s5 2.7 7.5 0c1.6-1.7 3.3-2.2 5-1.4"/>',                       // one wave: low water
+      tideHigh: '<path d="M2 7c2.5-2.7 5-2.7 7.5 0s5 2.7 7.5 0c1.6-1.7 3.3-2.2 5-1.4M2 12.5c2.5-2.7 5-2.7 7.5 0s5 2.7 7.5 0c1.6-1.7 3.3-2.2 5-1.4M2 18c2.5-2.7 5-2.7 7.5 0s5 2.7 7.5 0c1.6-1.7 3.3-2.2 5-1.4"/>',   // three: high water
       back:     '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
       hourglass:'<path d="M6 2h12M6 22h12M8 2v4l4 6 4-6V2M8 22v-4l4-6 4 6v4"/>',
       // Navigation/send arrow with a "+" — "add to route".
@@ -16979,12 +16980,21 @@
     var p = (cc === "NO" || cc === "SJ") ? tideKartverket(lat, lon, t0, t1).then(function (r) { return r || om(); }, om) : om();
     return p.then(function (r) {
       if (!r) return "";
-      var txt = r.ev.map(function (e) {
-        var h = Math.round(e.h * 10) / 10;
-        return '<span class="mc-tide-ev">' + (e.hi ? "▲ " : "▼ ") + fmtHM(e.t / 3600e3 % 24, off) + " " + (h < 0 ? "−" : "") + Math.abs(h).toFixed(1) + " m</span>";   // one event never splits over two lines
-      }).join(" · ");
+      // Two rows in a grid (owner, 2026-12-14): one wave + the low-water times, three waves + the
+      // high-water times, the columns lined up; each time's height (m above mean sea level) on hover.
+      var lows = r.ev.filter(function (e) { return !e.hi; }), highs = r.ev.filter(function (e) { return e.hi; });
+      var cols = Math.max(lows.length, highs.length);
+      var row = function (evs, icon) {
+        var cells = evs.map(function (e) {
+          var h = Math.round(e.h * 10) / 10;
+          return '<span title="' + (h < 0 ? "−" : "") + Math.abs(h).toFixed(1) + ' m">' + fmtHM(e.t / 3600e3 % 24, off) + "</span>";
+        });
+        while (cells.length < cols) cells.push("<span></span>");
+        return '<span class="mc-sun-ic ic-tide">' + ico(icon) + "</span>" + cells.join("");
+      };
       var tip = t("tide.hint", { z: fmtUtc(off), src: r.src }) + (r.src === "Open-Meteo" ? ". " + t("tide.model") : "");
-      return '<div class="mc-sun mc-tide" title="' + escapeHtml(tip) + '"><span class="mc-sun-ic ic-tide">' + ico("wave") + "</span> " + txt + "</div>";
+      return '<div class="mc-sun mc-tide" style="grid-template-columns:auto repeat(' + cols + ',auto)" title="' + escapeHtml(tip) + '">' +
+        row(lows, "tideLow") + row(highs, "tideHigh") + "</div>";
     }).catch(function () { return ""; });
   }
   function showMapContextMenu(lat, lon) {

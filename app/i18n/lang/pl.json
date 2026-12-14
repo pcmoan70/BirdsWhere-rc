@@ -8,7 +8,7 @@
   "sun.polarNight": "Noc polarna",
   "sun.hint": "* Szacowany czas lokalny — to miejsce może być w innej strefie niż Twoje urządzenie, więc odchylenie do godziny ({z} przyjęte).",
   "sun.hintLocal": "Wschód · zachód słońca — czas lokalny ({z})",
-  "tide.hint": "Przypływ ▲ i odpływ ▼ dziś – czas lokalny ({z}), wysokość nad średnim poziomem morza · {src}",
+  "tide.hint": "Odpływ (jedna fala) i przypływ (trzy fale) dziś – czas lokalny ({z}); wskaż godzinę, by zobaczyć wysokość nad średnim poziomem morza · {src}",
   "tide.model": "Szacunek z modelu (komórki ~8 km), nie do nawigacji.",
   "ovl.loading": "Odczyt warstw…",
   "ovl.none": "Brak danych warstw tutaj",

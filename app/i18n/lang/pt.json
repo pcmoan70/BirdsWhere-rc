@@ -8,7 +8,7 @@
   "sun.polarNight": "Noite polar",
   "sun.hint": "* Hora local estimada — este ponto pode estar num fuso diferente do seu dispositivo, podendo variar até uma hora ({z} assumido).",
   "sun.hintLocal": "Nascer · pôr do sol — hora local ({z})",
-  "tide.hint": "Preia-mar ▲ e baixa-mar ▼ hoje – hora local ({z}), altura acima do nível médio do mar · {src}",
+  "tide.hint": "Baixa-mar (uma onda) e preia-mar (três ondas) hoje – hora local ({z}); aponte para uma hora para ver a altura acima do nível médio do mar · {src}",
   "tide.model": "Estimativa de modelo (células de ~8 km), não serve para navegação.",
   "ovl.loading": "A ler camadas…",
   "ovl.none": "Sem dados de camadas aqui",

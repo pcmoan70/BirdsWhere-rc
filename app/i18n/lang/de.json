@@ -8,7 +8,7 @@
   "sun.polarNight": "Polarnacht",
   "sun.hint": "* Geschätzte Ortszeit – dieser Ort liegt evtl. in einer anderen Zeitzone als dein Gerät, daher können die Zeiten bis zu eine Stunde abweichen ({z} angenommen).",
   "sun.hintLocal": "Sonnenauf- · -untergang – Ortszeit ({z})",
-  "tide.hint": "Hochwasser ▲ und Niedrigwasser ▼ heute – Ortszeit ({z}), Höhe über mittlerem Meeresspiegel · {src}",
+  "tide.hint": "Niedrigwasser (eine Welle) und Hochwasser (drei Wellen) heute – Ortszeit ({z}); auf eine Zeit zeigen für die Höhe über mittlerem Meeresspiegel · {src}",
   "tide.model": "Eine Modellschätzung (~8-km-Raster), nicht für die Navigation.",
   "ovl.loading": "Ebenen werden gelesen…",
   "ovl.none": "Keine Ebenendaten hier",
