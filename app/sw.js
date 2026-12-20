@@ -21,14 +21,14 @@
  *
  * Bump VERSION to invalidate all caches on the next deploy.
  */
-var VERSION = "v2273";
+var VERSION = "v2274";
 // The changelog shown under the lit "Reload to update" button in Settings.
 // THIS RELEASE ONLY — replace it wholesale on every version bump, never append.
 // A returning user wants to know what the update they are about to install changes,
 // not a scroll of things they already have; the feature history lives in Settings →
 // What's new, and the full record in CHANGES.md.
 var NOTES = [
-  "\u2022 Tides in the map menu are easier to read: two rows lined up as a grid \u2014 one wave with the low-water times, three waves with the high-water times."
+  "\u2022 A source that has gone quiet is now flagged: when it has plenty of records for the spot but none in the last days, its name shows \u26a0 \u201cnothing after <date>\u201d \u2014 the source is delayed, the place isn\u2019t empty."
 ].join("\n");
 // RC channel isolation: an RC deployment (SW served from a "…-rc/" path) shares the
 // browser ORIGIN with production, so its caches must be namespaced — and its activate
