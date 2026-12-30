@@ -429,7 +429,10 @@ failed or timed-out sources are flagged in the status line. A source that has go
 its chip reads **⚠ nothing after <date>** when it returned plenty of records for the spot but none
 in the last 3+ days, although its own rate says ≥ 10 were due (GBIF excepted — its copies always lag
 weeks). That is the source being delayed upstream, not an empty place (v2274; e.g. Artskart stopped at
-11 Dec 2026).
+11 Dec 2026). A GBIF dataset that does not answer (after retries) is named, never counted as "no
+sightings": if every dataset failed GBIF turns red; if only some did, its chip turns orange
+(**incomplete**) and the rest is still shown — such a result is not saved for the next visit, and a
+Historic result with a failed dataset is not reused for narrower ranges (v2276).
 
 **While a fetch runs** the status line names every source it is waiting on and what each is doing:
 `GBIF[4/5](Artsobservasjoner (NO)) ▤19 · iNaturalist ▤13 · Artsobservasjoner ✓ (15573)`. **▤n** is

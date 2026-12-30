@@ -1213,6 +1213,7 @@
   "sources.truncCap": "parziale: limite API raggiunto a {kept} record — prova un'area/raggio più piccolo",
   "sources.stale": "nessuna osservazione dopo il {date} — questa fonte sembra in ritardo (i dati più recenti non sono ancora arrivati)",
   "sources.staleShort": "niente dopo il {date}",
+  "sources.dsFailed": "nessuna risposta da {names}: mancano le sue osservazioni, quindi il risultato non è completo (riprova più tardi)",
   "ctrl.customurls": "Banche dati nazionali",
   "ctrl.customurlsReset": "Ripristina",
   "ctrl.customurlsHint": "Apri siti aggiuntivi per un paese nei popup della mappa. Codice paese = ISO-3166 (es. NO, GB).",

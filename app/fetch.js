@@ -167,7 +167,8 @@ window.AppFetch = (function () {
       var resp = await fetchRetry(url, null, extSignal);
       if (!resp || !resp.ok) return null;
       notePage("gbif");
-      try { return await resp.json(); } catch (e) { return null; }
+      // A 200 with the wrong shape (an error object) is a failed page, not "no records".
+      try { var j = await resp.json(); return (j && Array.isArray(j.results)) ? j : null; } catch (e) { return null; }
     } finally { gbifRelease(); }
   }
   // Run task thunks with a bounded concurrency so the parallel dataset queries
@@ -199,7 +200,11 @@ window.AppFetch = (function () {
     // page), so a dense spot isn't truncated — bounded only by GBIF's hard limit
     // of offset+limit ≤ 100 000 (≈ 333 pages of 300).
     var truncGot = 0, truncTot = 0;   // fetched vs server-reported counts across the dataset queries (diagnostics)
-    async function pull(b) {
+    // Datasets whose query failed (a page still unreachable after every retry), kept
+    // with THIS request's result (all.dsFailed) — not in the shared lastTrunc, which a
+    // parallel fetch could drain — so a failure is never mistaken for "no sightings".
+    var dsFailed = [];
+    async function pull(b, dsName) {
       var out = [], offset = 0, sized = false, est = 0, got = 0, qCount = 0;
       while (offset < 99700) {
         if (signal && signal.aborted) break;
@@ -214,7 +219,10 @@ window.AppFetch = (function () {
           await gbifSleep(2000 * (rt + 1), signal);
           j = await gbifPage(b + "&offset=" + offset, signal);
         }
-        if (!j) break;                    // genuinely unreachable after all attempts (or aborted) → keep what we have
+        if (!j) {                         // genuinely unreachable after all attempts (or aborted) → keep what we have
+          if (!(signal && signal.aborted) && dsFailed.indexOf(dsName || "GBIF") < 0) dsFailed.push(dsName || "GBIF");
+          break;
+        }
         var res = j.results || [];
         if (!sized) { sized = true; var cnt = (+j.count || res.length); qCount = cnt; est = Math.min(Math.ceil(Math.min(cnt, 100200) / 300), 334); prog.total += est; }
         prog.done++; got++; report();
@@ -253,7 +261,7 @@ window.AppFetch = (function () {
       var dcc = d.country || GBIF_DS_COUNTRY[d.key];
       if (dcc && !countryMatch(lat, lon, dcc, rkm, cc)) return;
       var url = base + gbifTaxaFor(d) + "&datasetKey=" + encodeURIComponent(d.key);
-      var task = function () { return pull(url); };
+      var task = function () { return pull(url, d.name || d.key); };
       task.dsName = d.name || "";   // for the "GBIF[2/4](name|name)" progress readout
       tasks.push(task);
     });
@@ -284,6 +292,7 @@ window.AppFetch = (function () {
     // Diagnostics: the server-reported record counts exceeded what the page budget /
     // rate limiter let us fetch → the area was too dense for a complete pull.
     noteTrunc("gbif", (truncTot > truncGot + 50 && truncTot > truncGot * 1.02) ? { kept: truncGot, total: truncTot } : null);
+    if (dsFailed.length) all.dsFailed = dsFailed;
     return all;
   }
   // Auto-discovery removed: it over-collected datasets. The GBIF dataset list is
@@ -341,6 +350,13 @@ window.AppFetch = (function () {
       }
     };
   }
+  // Concatenate record arrays and keep the union of their failed-dataset lists.
+  function gbifJoin(arrs) {
+    var out = [], failed = [];
+    arrs.forEach(function (a) { out = out.concat(a); (a.dsFailed || []).forEach(function (n) { if (failed.indexOf(n) < 0) failed.push(n); }); });
+    if (failed.length) out.dsFailed = failed;
+    return out;
+  }
   async function fetchGbifHistoric(lat, lon, from, to, rkm, cc, signal, onProgress, extra, acc) {
     if (signal && signal.aborted) return [];
     acc = acc || gbifProgressAcc(onProgress);
@@ -351,7 +367,7 @@ window.AppFetch = (function () {
       return Promise.all([
         fetchGbifHistoric(lat, lon, from, mid, rkm, cc, signal, onProgress, extra, acc),
         fetchGbifHistoric(lat, lon, gbifAddDay(mid, 1), to, rkm, cc, signal, onProgress, extra, acc)
-      ]).then(function (ab) { return ab[0].concat(ab[1]); });
+      ]).then(gbifJoin);
     };
     if (count <= 95000 || !canSplit) {
       var recs = await fetchGbifAll(lat, lon, from + "," + to, rkm, cc, signal, acc.part(), extra, null, true);   // historic=true → include historic-only datasets (eBird EOD)
@@ -370,9 +386,12 @@ window.AppFetch = (function () {
           var again = await fetchGbifHistoric(lat, lon, rg[0], rg[1], rkm, cc, signal, onProgress, extra, acc);
           var seen = Object.create(null), out = [];
           byHalf[h].concat(again).forEach(function (o) { if (o.key != null) { if (seen[o.key]) return; seen[o.key] = 1; } out.push(o); });
+          if (again.dsFailed) out.dsFailed = again.dsFailed;
           return out;
         }));
-        return fixed[0].concat(fixed[1]);
+        // Keep the first pass's failures too: which half a failed page belonged to is
+        // unknown, so the safe answer is to still call the result incomplete.
+        return gbifJoin(fixed.concat([Object.assign([], { dsFailed: recs.dsFailed })]));
       }
       return recs;
     }

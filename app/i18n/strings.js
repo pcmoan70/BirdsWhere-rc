@@ -1261,6 +1261,7 @@ window.GeoI18N = (function () {
         "sources.truncCap": "partial: API cap reached at {kept} records — try a smaller area/radius",
         "sources.stale": "no observations after {date} — this source looks delayed (its newest records haven't come through yet)",
         "sources.staleShort": "nothing after {date}",
+        "sources.dsFailed": "no answer from {names} — their records are missing, so this is not a complete count (try again later)",
         "ctrl.gbifDatasets": "GBIF datasets (fetched separately)",
         "gbif.manage": "📚 Datasets…",
         "gbif.title": "GBIF datasets",

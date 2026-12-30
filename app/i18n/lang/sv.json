@@ -972,6 +972,7 @@
   "sources.truncCap": "ofullständigt: API-taket nåddes vid {kept} poster – prova ett mindre område/radie",
   "sources.stale": "inga observationer efter {date} — källan verkar försenad (de senaste fynden har inte kommit in ännu)",
   "sources.staleShort": "inget efter {date}",
+  "sources.dsFailed": "inget svar från {names} — deras fynd saknas, så detta är inte komplett (försök igen senare)",
   "ctrl.gbifDatasets": "GBIF-dataset (hämtas separat)",
   "gbif.manage": "📚 Dataset…",
   "gbif.title": "GBIF-dataset",

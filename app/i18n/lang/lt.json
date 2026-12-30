@@ -1213,6 +1213,7 @@
   "sources.truncCap": "dalinai: pasiekta API riba ties {kept} įrašų — pabandykite mažesnę teritoriją/spindulį",
   "sources.stale": "stebėjimų po {date} nėra — šis šaltinis, atrodo, vėluoja (naujausi duomenys dar neatėjo)",
   "sources.staleShort": "nieko po {date}",
+  "sources.dsFailed": "{names} neatsakė — jų stebėjimų trūksta, todėl rezultatas nepilnas (bandykite vėliau)",
   "ctrl.customurls": "Nacionalinės duomenų bazės",
   "ctrl.customurlsReset": "Atstatyti",
   "ctrl.customurlsHint": "Atidaryti papildomas šalies svetaines žemėlapio iškvietimuose. Šalies kodas = ISO-3166 (pvz. NO, GB).",

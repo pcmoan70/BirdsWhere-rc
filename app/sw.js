@@ -21,14 +21,14 @@
  *
  * Bump VERSION to invalidate all caches on the next deploy.
  */
-var VERSION = "v2275";
+var VERSION = "v2276";
 // The changelog shown under the lit "Reload to update" button in Settings.
 // THIS RELEASE ONLY — replace it wholesale on every version bump, never append.
 // A returning user wants to know what the update they are about to install changes,
 // not a scroll of things they already have; the feature history lives in Settings →
 // What's new, and the full record in CHANGES.md.
 var NOTES = [
-  "Artsobservasjoner now uses the new Artskart API host and automatically falls back to the old host if needed."
+  "\u2022 When a GBIF dataset does not answer, the app now says so (orange \u201cincomplete\u201d, or red if nothing came back) instead of showing it as no sightings \u2014 and such a result is not saved as if it were complete."
 ].join("\n");
 // RC channel isolation: an RC deployment (SW served from a "…-rc/" path) shares the
 // browser ORIGIN with production, so its caches must be namespaced — and its activate

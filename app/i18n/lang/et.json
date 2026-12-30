@@ -1213,6 +1213,7 @@
   "sources.truncCap": "osaline: API piir täis {kept} kirje juures — proovi väiksemat ala/raadiust",
   "sources.stale": "vaatlusi pärast {date} pole — see allikas näib hilinevat (uusimad andmed pole veel kohale jõudnud)",
   "sources.staleShort": "pärast {date} mitte midagi",
+  "sources.dsFailed": "{names} ei vastanud — nende vaatlused puuduvad, seega tulemus pole täielik (proovi hiljem uuesti)",
   "ctrl.customurls": "Riiklikud andmebaasid",
   "ctrl.customurlsReset": "Lähtesta",
   "ctrl.customurlsHint": "Ava kaardi hüpikutes riigi jaoks lisasaite. Riigikood = ISO-3166 (nt NO, GB).",

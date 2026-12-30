@@ -4783,12 +4783,14 @@
     if (d.clampKm) parts.push(t("sources.clamped", { km: d.clampKm }));
     if (d.total) parts.push(t("sources.trunc", { kept: d.kept, total: d.total }));
     else if (d.cap) parts.push(t("sources.truncCap", { kept: d.kept }));
+    if (d.dsFailed) parts.push(t("sources.dsFailed", { names: d.dsFailed.join(", ") }));
     if (d.staleSince) parts.push(t("sources.stale", { date: d.staleSince }));
     return parts.join(" · ");
   }
   // The newest record's date when a source has gone quiet: ≥ 3 days with nothing up to
   // `today`, although its own rate over the fetched span predicts ≥ 10 records in that
   // gap. Sparse places never trigger it — a quiet week there is normal.
+  function hasDsFailed(out) { var ti = (out && out.truncInfo) || {}; for (var k in ti) if (ti[k] && ti[k].dsFailed) return true; return false; }
   function staleSince(recs, today) {
     var lo = "", hi = "";
     for (var i = 0; i < recs.length; i++) {
@@ -4910,7 +4912,7 @@
   }
   function obsSources() {
     var list = [
-      { name: "GBIF", id: "gbif", country: null, timeout: gbifTimeout(), enabled: function () { return !isSourceOff("gbif") && !urlSkipSrc.gbif; }, run: function (c) { var gd = c.days ? Math.min((window.AppSources && AppSources.GBIF_MAX_DAYS) || 92, c.days) : gbifDays(); return AppFetch.fetchGbifAll(c.lat, c.lon, c.dateBack(gd) + "," + c.d2, c.rkm, c.cc, c.signal, null, null, function (done, total, names) { obsSub["GBIF"] = { done: done, total: total, names: names }; obsRender(); }).then(AppNormalize.normGbif); } }
+      { name: "GBIF", id: "gbif", country: null, timeout: gbifTimeout(), enabled: function () { return !isSourceOff("gbif") && !urlSkipSrc.gbif; }, run: function (c) { var gd = c.days ? Math.min((window.AppSources && AppSources.GBIF_MAX_DAYS) || 92, c.days) : gbifDays(); return AppFetch.fetchGbifAll(c.lat, c.lon, c.dateBack(gd) + "," + c.d2, c.rkm, c.cc, c.signal, null, null, function (done, total, names) { obsSub["GBIF"] = { done: done, total: total, names: names }; obsRender(); }).then(function (raw) { var n = AppNormalize.normGbif(raw); if (raw && raw.dsFailed) n.dsFailed = raw.dsFailed; return n; }); } }
     ];
     directSources().forEach(function (s) {
       // eBird and BirdWeather are bird-only feeds (eBird is birds-only; BirdWeather
@@ -5297,6 +5299,12 @@
           // Delayed source: plenty of records here, but none in the last days, when its own
           // rate says there should have been (Artskart stopped at 11 Dec 2026 for a week+).
           // GBIF is left out — its republished copies lag by weeks as a matter of course.
+          // GBIF datasets whose query failed: all of them and nothing came back → a real
+          // failure (red chip, not cached as "no sightings"); some → an "incomplete" warning.
+          if (rr.dsFailed && rr.dsFailed.length && !killed) {
+            if (!rr.length) failed.push({ name: s.name, error: t("sources.dsFailed", { names: rr.dsFailed.join(", ") }) });
+            else truncInfo[s.name] = Object.assign({}, truncInfo[s.name] || {}, { dsFailed: rr.dsFailed });
+          }
           if (s.id !== "gbif" && !killed) { var stl = staleSince(rr, d2); if (stl) truncInfo[s.name] = Object.assign({}, truncInfo[s.name] || {}, { staleSince: stl }); }
           if (rr.length) records = records.concat(rr);
           emitPartial();   // re-render the list with everything in so far
@@ -5323,7 +5331,7 @@
       var noData = !out || !(out.dedupTotal > 0);
       var anyFail = out && ((out.failed && out.failed.length) || (out.timedOut && out.timedOut.length));
       if (noData && anyFail && allSightingsCache[ck] === pr) delete allSightingsCache[ck];
-      else if (out && out.dedupTotal > 0) persistSightings(ck, out, cfgSig);   // keep the download so a reopen doesn't refetch
+      else if (out && out.dedupTotal > 0 && !hasDsFailed(out)) persistSightings(ck, out, cfgSig);   // keep the download so a reopen doesn't refetch (an incomplete one stays in this session only)
     }, function () { if (allSightingsCache[ck] === pr) delete allSightingsCache[ck]; });
     pr.then(disarm, disarm);   // fetch settled → the next one follows the Settings ticks
     return pr;
@@ -5457,7 +5465,7 @@
     }
     var pr = AppGeo.countryCode(lat, lon).catch(function () { return ""; }).then(function (cc) {
       var chunks = histMonthChunks(from, to);
-      var allRecs = [], seen = Object.create(null), directNorm = [], monthsDone = 0, nextChunk = 0;
+      var allRecs = [], seen = Object.create(null), directNorm = [], monthsDone = 0, nextChunk = 0, histFailed = [];
       // Top up the NEWEST ~2 months from the Nordic/Finnish source's own API (GBIF's
       // copy of them lags). `months` (month-of-year filter) leaves the direct APIs
       // out — they don't take it — so only top up when no such filter is active.
@@ -5470,6 +5478,7 @@
           var r = chunks[i];
           var raw = await AppFetch.fetchGbifHistoric(lat, lon, r[0], r[1], rkm, cc, sig, null, months);
           var before = allRecs.length;
+          ((raw && raw.dsFailed) || []).forEach(function (n) { if (histFailed.indexOf(n) < 0) histFailed.push(n); });
           // Dedup by GBIF key across batches (a record can straddle a month boundary).
           (raw || []).forEach(function (o) { if (o && o.key != null) { if (seen[o.key]) return; seen[o.key] = 1; } allRecs.push(o); });
           var grew = allRecs.length > before;
@@ -5512,9 +5521,14 @@
         var out = AppAggregate.aggregateRecords(recs, fetchGroup);   // sets out.dedupTotal
         out.bySrc = { GBIF: gbifRecs.length }; if (nordicSrc && directNorm.length) out.bySrc[nordicSrc.name] = directNorm.length;
         out.group = fetchGroup; out.failed = []; out.timedOut = [];
-        // Cache this COMPLETE result (not aborted, has data) as the broadest for this
-        // spot/radius/group so a later covered subset filters it instead of refetching.
-        if (out.dedupTotal > 0 && !(sig && sig.aborted)) {
+        // GBIF datasets that failed in some month: nothing at all → a failure; else incomplete.
+        if (histFailed.length) {
+          if (!gbifRecs.length) out.failed = [{ name: "GBIF", error: t("sources.dsFailed", { names: histFailed.join(", ") }) }];
+          else out.truncInfo = { GBIF: { dsFailed: histFailed } };
+        }
+        // Cache this COMPLETE result (not aborted, has data, no failed dataset) as the broadest
+        // for this spot/radius/group so a later covered subset filters it instead of refetching.
+        if (out.dedupTotal > 0 && !(sig && sig.aborted) && !histFailed.length) {
           histAggCache[histKey] = { from: from, to: to, months: reqMonths, out: out };
           var hk = Object.keys(histAggCache);
           if (hk.length > 4) delete histAggCache[hk[0]];   // keep the cache small (a few locations)
